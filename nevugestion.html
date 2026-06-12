@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gestion des Étudiants</title>
+
+<style>
+
+*{
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    background: #f4f6f9;
+    padding: 30px;
+    text-align: center;
+}
+
+
+h2{
+    color: #2c3e50;
+    margin-bottom: 25px;
+}
+
+
+
+
+input, select{
+
+    padding: 12px;
+    margin: 8px;
+    width: 220px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    font-size: 15px;
+
+}
+
+
+input:focus, select:focus{
+
+    border-color: #3498db;
+
+}
+
+
+
+
+button{
+
+    padding: 10px 18px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #3498db;
+    color: white;
+    font-size: 15px;
+
+}
+
+
+button:hover{
+
+    background: #2980b9;
+
+}
+
+
+
+
+table{
+
+    width: 90%;
+    margin: auto;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+
+}
+
+
+th{
+
+    background: #34495e;
+    color: white;
+    padding: 12px;
+
+}
+
+
+td{
+
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+
+}
+
+
+tr:hover{
+
+    background: #f1f1f1;
+
+}
+
+
+/* Action buttons */
+
+td button{
+
+    padding: 7px 12px;
+    font-size: 13px;
+
+}
+
+
+td button:first-child{
+
+    background:#27ae60;
+
+}
+
+
+td button:first-child:hover{
+
+    background:#219150;
+
+}
+
+
+
+td button:last-child{
+
+    background:#e74c3c;
+
+}
+
+
+td button:last-child:hover{
+
+    background:#c0392b;
+
+}
+
+
+
+
+#recherche{
+
+    width: 300px;
+    margin-top:20px;
+
+}
+
+
+
+
+#total{
+
+    display:block;
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+    color:#2c3e50;
+
+}
+
+
+
+</style>
+
+</head>
+<body>
+
+<h2>Gestion des Étudiants</h2>
+
+<input type="text" id="nom" placeholder="Nom">
+<input type="text" id="prenom" placeholder="Prénom">
+<input type="number" id="age" placeholder="Âge">
+
+<select id="filiere">
+    <option value="">Choisir une filière</option>
+    <option>Développement Digital</option>
+    <option>Infrastructure Digitale</option>
+    <option>Gestion des Entreprises</option>
+</select>
+
+<select id="niveau">
+    <option value="">Choisir un niveau</option>
+    <option>1ère Année</option>
+    <option>2ème Année</option>
+</select>
+
+<input type="text" id="ville" placeholder="Ville">
+
+<br>
+
+<button onclick="ajouter()">Ajouter</button>
+<button onclick="modifierEtudiant()">Modifier</button>
+<button onclick="supprimerTout()">Supprimer Tout</button>
+
+<br><br>
+
+<input
+type="text"
+id="recherche"
+placeholder="Rechercher par nom"
+onkeyup="afficher()"
+>
+
+<br><br>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Âge</th>
+            <th>Filière</th>
+            <th>Niveau</th>
+            <th>Ville</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody id="tableBody"></tbody>
+</table>
+
+<br>
+
+<span id="total">Nombre des étudiants : 0</span>
+
+<script>
+let etudiants = [];
+
+let ligneModifier = null;
+
+function ajouter(){
+
+    let nom = document.getElementById("nom").value;
+    let prenom = document.getElementById("prenom").value;
+    let age = document.getElementById("age").value;
+    let filiere = document.getElementById("filiere").value;
+    let niveau = document.getElementById("niveau").value;
+    let ville = document.getElementById("ville").value;
+
+    if(
+        nom == "" ||
+        prenom == "" ||
+        age == "" ||
+        filiere == "" ||
+        niveau == "" ||
+        ville == ""
+    ){
+        alert("Remplir tous les champs");
+        return;
+    }
+    if(age < 18){
+alert("Age invalide");
+return;
+}
+
+    etudiants.push({
+        nom:nom,
+        prenom:prenom,
+        age:age,
+        filiere:filiere,
+        niveau:niveau,
+        ville:ville
+    });
+
+    viderChamps();
+    afficher();
+}
+
+function afficher(){
+
+    let recherche =
+    document.getElementById("recherche").value.toLowerCase();
+
+    let tbody =
+    document.getElementById("tableBody");
+
+    tbody.innerHTML = "";
+
+    let resultat = etudiants.filter(function(e){
+
+        return e.nom.toLowerCase().includes(recherche);
+
+    });
+
+    resultat.forEach(function(e){
+
+        let tr = document.createElement("tr");
+
+        tr.innerHTML = `
+        <td>${e.nom}</td>
+        <td>${e.prenom}</td>
+        <td>${e.age}</td>
+        <td>${e.filiere}</td>
+        <td>${e.niveau}</td>
+        <td>${e.ville}</td>
+
+        <td>
+            <button onclick="modifier(this)">Modifier</button>
+            <button onclick="supprimer('${e.nom}')">Supprimer</button>
+        </td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("total").textContent =
+    "Nombre des étudiants : " + resultat.length;
+}
+
+function supprimer(nom){
+
+    etudiants = etudiants.filter(function(e){
+
+        return e.nom != nom;
+
+    });
+
+    afficher();
+}
+
+function modifier(btn){
+
+    let tr = btn.parentElement.parentElement;
+
+    let tds = tr.querySelectorAll("td");
+
+    document.getElementById("nom").value = tds[0].textContent;
+    document.getElementById("prenom").value = tds[1].textContent;
+    document.getElementById("age").value = tds[2].textContent;
+    document.getElementById("filiere").value = tds[3].textContent;
+    document.getElementById("niveau").value = tds[4].textContent;
+    document.getElementById("ville").value = tds[5].textContent;
+
+    ligneModifier = tr;
+}
+
+function modifierEtudiant(){
+
+    if(ligneModifier == null){
+
+        alert("Choisissez un étudiant");
+        return;
+    }
+
+    let ancienNom =
+    ligneModifier.querySelectorAll("td")[0].textContent;
+
+    etudiants.forEach(function(e){
+
+        if(e.nom == ancienNom){
+
+            e.nom = document.getElementById("nom").value;
+            e.prenom = document.getElementById("prenom").value;
+            e.age = document.getElementById("age").value;
+            e.filiere = document.getElementById("filiere").value;
+            e.niveau = document.getElementById("niveau").value;
+            e.ville = document.getElementById("ville").value;
+        }
+    });
+
+    ligneModifier = null;
+
+    viderChamps();
+    afficher();
+}
+
+function supprimerTout(){
+
+    if(confirm("Supprimer tous les étudiants ?")){
+
+        etudiants = [];
+
+        afficher();
+    }
+}
+
+function viderChamps(){
+
+    document.getElementById("nom").value = "";
+    document.getElementById("prenom").value = "";
+    document.getElementById("age").value = "";
+    document.getElementById("filiere").value = "";
+    document.getElementById("niveau").value = "";
+    document.getElementById("ville").value = "";
+}
+
+afficher();
+
+</script>
+
+</body>
+</html>
